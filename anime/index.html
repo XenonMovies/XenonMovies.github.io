@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e14">
+  <title>Anime · Xenon Movies</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @font-face{font-family:Roboto;src:url(fonts/Roboto-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+    @font-face{font-family:Roboto;src:url(fonts/Roboto-Medium.ttf) format('truetype');font-weight:500;font-display:swap}
+    @font-face{font-family:Roboto;src:url(fonts/Roboto-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+    :root{
+      --bg:#0a0e14; --panel:#101822; --line:rgba(255,255,255,.08);
+      --text:#f3f6fa; --muted:#8b97a8; --accent:#00adef; --danger:#e63946;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,sans-serif;min-height:100%}
+    a{color:inherit;text-decoration:none}
+    .top{
+      position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:10px 16px;background:rgba(10,14,20,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)
+    }
+    .brand{font-weight:700;letter-spacing:.2px;white-space:nowrap}
+    .brand span{color:var(--accent)}
+    .mode{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+    .mode a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+    .mode a:hover{color:#fff;background:rgba(255,255,255,.06)}
+    .mode a.active{color:#041018;background:var(--accent);box-shadow:0 4px 14px rgba(0,173,239,.35)}
+    .search-wrap{flex:1;max-width:420px;display:flex;gap:8px}
+    .search-wrap input{flex:1;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;padding:10px 14px;font-size:14px}
+    .search-wrap button{border:0;border-radius:999px;background:var(--accent);color:#041018;font-weight:700;padding:10px 14px;cursor:pointer}
+    main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+    h1{margin:0 0 6px;font-size:1.4rem}
+    .sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+    .card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .12s,border-color .12s}
+    .card:hover{transform:translateY(-2px);border-color:rgba(0,173,239,.55)}
+    .poster-wrap{position:relative}
+    .card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#15202b}
+    .card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+    .card .title{font-weight:700;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .card .meta{color:var(--muted);font-size:.75rem}
+    .score{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);color:#ffd166;font-size:12px;font-weight:700;padding:3px 7px;border-radius:8px}
+    .empty,.loading{grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 12px;background:rgba(255,255,255,.03);border-radius:12px;border:1px solid var(--line)}
+    .watch{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column}
+    .watch.open{display:flex}
+    .watch-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#0c1219;border-bottom:1px solid var(--line)}
+    .watch-bar .wtitle{font-weight:700;flex:1;min-width:140px}
+    .watch-bar select,.watch-bar button{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;padding:8px 10px}
+    .watch-bar button.primary{background:var(--accent);color:#041018;border-color:transparent;font-weight:700;cursor:pointer}
+    .frame-wrap{flex:1;min-height:0;background:#000}
+    .frame-wrap iframe{width:100%;height:100%;border:0}
+    @media (max-width:700px){.top{flex-wrap:wrap}.search-wrap{order:3;max-width:none;width:100%}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Xenon <span>Movies</span></div>
+    <div class="mode" title="Switch library">
+      <a href="../index.html"><i class="fas fa-film"></i><span> Movies</span></a>
+      <a class="active" href="./index.html"><i class="fas fa-dragon"></i><span> Anime</span></a>
+    </div>
+    <form class="search-wrap" id="search-form">
+      <input id="q" type="search" placeholder="Search anime…" autocomplete="off" enterkeyhint="search">
+      <button type="submit">Search</button>
+    </form>
+  </header>
+  <main>
+    <h1 id="heading">Trending Anime</h1>
+    <p class="sub" id="sub">Watch on this site. Player uses a sandbox-safe embed (same idea as Movies / vidrift).</p>
+    <div class="grid" id="grid"><div class="loading">Loading…</div></div>
+  </main>
+
+  <div class="watch" id="watch">
+    <div class="watch-bar">
+      <button type="button" class="primary" id="back">‹ Back</button>
+      <div class="wtitle" id="wtitle">Now Playing</div>
+      <label>Ep <select id="ep"></select></label>
+      <!-- Only sources that tend to work with iframe sandbox (no top-nav / popups) -->
+      <label>Source
+        <select id="src">
+          <option value="vidsrc" selected>vidsrc</option>
+          <option value="vidsrc2">vidsrc.cc</option>
+        </select>
+      </label>
+    </div>
+    <div class="frame-wrap">
+      <iframe id="player" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="origin"></iframe>
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+  var _open = window.open;
+  window.open = function(url, target, features){
+    if(target === '_self') return _open.call(window, url, '_self', features);
+    console.warn('[Xenon] blocked popup', url);
+    return null;
+  };
+
+  var grid = document.getElementById('grid');
+  var heading = document.getElementById('heading');
+  var sub = document.getElementById('sub');
+  var watch = document.getElementById('watch');
+  var player = document.getElementById('player');
+  var wtitle = document.getElementById('wtitle');
+  var epSel = document.getElementById('ep');
+  var srcSel = document.getElementById('src');
+  var current = null;
+
+  function esc(s){
+    return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function anilist(query, variables){
+    return fetch('https://graphql.anilist.co', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({query:query, variables:variables||{}})
+    }).then(function(r){
+      if(!r.ok) throw new Error('AniList HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(j.errors&&j.errors.length) throw new Error(j.errors[0].message||'AniList error');
+      return j.data;
+    });
+  }
+  function card(m){
+    var title = (m.title && (m.title.english || m.title.romaji)) || 'Untitled';
+    var img = m.coverImage && (m.coverImage.large || m.coverImage.medium) || '';
+    var score = m.averageScore != null ? (m.averageScore/10).toFixed(1) : '';
+    var format = m.format || '';
+    var eps = m.episodes != null ? m.episodes + ' eps' : '';
+    var el = document.createElement('article');
+    el.className = 'card';
+    el.innerHTML =
+      '<div class="poster-wrap">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'')+(score?'<span class="score">★ '+esc(score)+'</span>':'')+'</div>'+
+      '<div class="body"><div class="title">'+esc(title)+'</div><div class="meta">'+esc([format,eps].filter(Boolean).join(' · '))+'</div></div>';
+    el.addEventListener('click', function(){ openWatch(m); });
+    return el;
+  }
+  function renderList(list, title, subtitle){
+    heading.textContent = title || 'Anime';
+    sub.textContent = subtitle || '';
+    grid.innerHTML = '';
+    if(!list||!list.length){ grid.innerHTML = '<div class="empty">No results.</div>'; return; }
+    list.forEach(function(m){ grid.appendChild(card(m)); });
+  }
+  function loadTrending(){
+    grid.innerHTML = '<div class="loading">Loading…</div>';
+    var q = 'query { Page(page:1, perPage:24){ media(type:ANIME, sort:TRENDING_DESC){ id idMal title{romaji english} coverImage{large medium} averageScore format episodes } } }';
+    anilist(q).then(function(data){
+      renderList(data.Page.media, 'Trending Anime', 'Playback stays on Xenon Movies. Sandbox-safe embeds only (popups / top redirects blocked).');
+    }).catch(function(err){
+      grid.innerHTML = '<div class="empty">Could not load anime list.<br><small>'+esc(err.message||err)+'</small></div>';
+    });
+  }
+  function search(term){
+    term = (term||'').trim();
+    if(!term) return loadTrending();
+    grid.innerHTML = '<div class="loading">Searching…</div>';
+    var q = 'query ($search:String){ Page(page:1, perPage:24){ media(search:$search, type:ANIME, sort:SEARCH_MATCH){ id idMal title{romaji english} coverImage{large medium} averageScore format episodes } } }';
+    anilist(q, {search:term}).then(function(data){
+      renderList(data.Page.media, 'Results for “'+term+'”', 'Click a title to play on this site.');
+    }).catch(function(err){
+      grid.innerHTML = '<div class="empty">Search failed.<br><small>'+esc(err.message||err)+'</small></div>';
+    });
+  }
+  // Prefer sources that behave under sandbox=allow-scripts allow-same-origin (no allow-popups / top-nav)
+  function embedUrl(source, malId, ep){
+    malId = Number(malId)||0; ep = Number(ep)||1;
+    if(!malId) return null;
+    if(source === 'vidsrc2') return 'https://vidsrc.cc/v2/embed/anime/'+malId+'?ep='+ep;
+    return 'https://vidsrc.xyz/embed/anime/'+malId+'/'+ep;
+  }
+  function play(){
+    if(!current||!current.malId){ player.removeAttribute('src'); return; }
+    var url = embedUrl(srcSel.value, current.malId, epSel.value);
+    player.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation allow-fullscreen allow-downloads');
+    player.src = url || '';
+  }
+  function openWatch(m){
+    var title = (m.title && (m.title.english || m.title.romaji)) || 'Anime';
+    var malId = m.idMal;
+    var eps = Number(m.episodes)||12;
+    if(!malId){ alert('No MAL id for this title — cannot open in-site player.'); return; }
+    current = { malId:malId, title:title, episodes:eps };
+    wtitle.textContent = title;
+    epSel.innerHTML = '';
+    for(var i=1;i<=Math.min(eps,500);i++){
+      var opt=document.createElement('option'); opt.value=String(i); opt.textContent='Episode '+i; epSel.appendChild(opt);
+    }
+    watch.classList.add('open');
+    document.body.style.overflow='hidden';
+    play();
+  }
+  function closeWatch(){
+    watch.classList.remove('open');
+    document.body.style.overflow='';
+    player.src='';
+    current=null;
+  }
+  document.getElementById('search-form').addEventListener('submit', function(e){ e.preventDefault(); search(document.getElementById('q').value); });
+  document.getElementById('back').addEventListener('click', closeWatch);
+  epSel.addEventListener('change', play);
+  srcSel.addEventListener('change', play);
+  loadTrending();
+})();
+</script>
+</body>
+</html>
