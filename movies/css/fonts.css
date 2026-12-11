@@ -1,0 +1,33 @@
+/* Local font faces for Bebas Neue and Sen */
+
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../webfonts/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Sen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../webfonts/6xKjdSxYI9_3nPWN.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Sen';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../webfonts/6xKjdSxYI9_3nPWN.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Sen';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../webfonts/6xKjdSxYI9_3nPWN.woff2') format('woff2');
+}
