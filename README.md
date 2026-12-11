@@ -94,6 +94,16 @@ If the API is offline, search falls back to scraping HiAnime HTML via a CORS pro
 
 - `movies/` — Movies / TV site (delete this folder to remove movies)
 - `anime/` — Anime site (delete this folder to remove anime)
+  - `anime/anime-api/` — optional HiAnime API server (Bun). Not required for the static TMDB anime UI.
 - `index.html` — redirects to `movies/`
 
+### Optional anime-api
+
+```bash
+cd anime/anime-api
+bun install
+bun run dev
+```
+
 Open `movies/` or `anime/` directly. Mode switcher links between them.
+
