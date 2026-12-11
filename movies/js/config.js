@@ -8,5 +8,5 @@ window.TOU_CONFIG = {
 
   LANGUAGE: 'en-US',
 
-  DISCORD_URL: '',
+  DISCORD_URL: 'https://discord.gg/3G2QwyCk2r',
 };
